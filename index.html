@@ -1894,7 +1894,7 @@ function runAlgo(){
         time:new Date().toLocaleTimeString('mr-IN'),
         stratName:s.name};
       positions.push(pos); s.trades++; save(); renderPositions(); drawChart();
-      if(liveStatus==="angel"){ fetch("https://200-141-2-219.sslip.io/vailgo/optionOrder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:s.sym,strike:strike,type:optType,action:"BUY",qty:qty,sl:pos.sl,tgt:pos.tgt})}).then(r=>r.json()).then(d=>{ if(d.status){flash("✅ Bot Real Order: "+d.data.orderid,true);} else {flash("❌ Bot Order Failed: "+d.message,false);} }).catch(e=>flash("❌ "+e,false)); }
+      if(liveStatus==="angel"){ fetch("https://178-93-119-204.sslip.io/vailgo/optionOrder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:s.sym,strike:strike,type:optType,action:"BUY",qty:qty,sl:pos.sl,tgt:pos.tgt})}).then(r=>r.json()).then(d=>{ if(d.status){flash("✅ Bot Real Order: "+d.data.orderid,true);} else {flash("❌ Bot Order Failed: "+d.message,false);} }).catch(e=>flash("❌ "+e,false)); }
       flash('⚡ '+s.name+': '+optSym+' CE BUY @₹'+cePrice, true);
     } else if(isSellSignal&&alreadyIn){
       closePos(alreadyIn.id);
@@ -2044,7 +2044,7 @@ function delStrat(id){if(!confirm('Delete?'))return;strats=strats.filter(x=>x.id
 let ocLotN=1;
 function chOCLot(d){
   const sym=document.getElementById('ocSym')?.value||'NIFTY';
-  const ls={NIFTY:50,BANKNIFTY:15,SENSEX:10}[sym]||50;
+  const ls=(typeof LOTS!=="undefined"?LOTS[sym]:null)||{NIFTY:65,BANKNIFTY:30,SENSEX:20}[sym]||65;
   ocLotN=Math.max(1,ocLotN+d);
   document.getElementById('ocLotN').textContent=ocLotN;
   document.getElementById('ocLotQ').textContent=`= ${ocLotN*ls} qty`;
@@ -2052,7 +2052,7 @@ function chOCLot(d){
 async function renderOC(){
   const sym=document.getElementById('ocSym')?.value||'NIFTY';
   const step={NIFTY:50,BANKNIFTY:100,SENSEX:100}[sym]||50;
-  const ls={NIFTY:50,BANKNIFTY:15,SENSEX:10}[sym]||50;
+  const ls=(typeof LOTS!=="undefined"?LOTS[sym]:null)||{NIFTY:65,BANKNIFTY:30,SENSEX:20}[sym]||65;
 
   // Angel One connected असेल तर real data वापरा
   const jwtData = getJWT();
@@ -2064,7 +2064,7 @@ async function renderOC(){
       const expiry = expEl ? expEl.value : '';
 
       // Angel One Option Chain API
-      const res = await fetch('https://200-141-2-219.sslip.io/vailgo/angelOptionChain',{
+      const res = await fetch('https://178-93-119-204.sslip.io/vailgo/angelOptionChain',{
         method:'POST',
         headers:{
           'Authorization':'Bearer '+jwtData.jwt,
@@ -2691,7 +2691,7 @@ async function autoLoadJWT(){
   st.style.color='var(--gold)';
   st.textContent='⏳ Local server कडून token घेत आहे...';
   try {
-    const res = await fetch('https://200-141-2-219.sslip.io/token');
+    const res = await fetch('https://178-93-119-204.sslip.io/token');
     if(res.ok){
       const data = await res.json();
       const token = (data.token||'').replace('Bearer ','').trim();
@@ -2824,7 +2824,7 @@ function placeRealOrder(){
   };
 
   // Proxy server मधून order पाठवा (option token lookup सह)
-  fetch('https://200-141-2-219.sslip.io/vailgo/optionOrder',{
+  fetch('https://178-93-119-204.sslip.io/vailgo/optionOrder',{
     method:'POST',
     headers:{
       'Content-Type':'application/json',
@@ -3359,7 +3359,7 @@ function tcExecute(){
   positions.push(pos);
   if(pos.isOpt && liveStatus==='angel'){
     const parts = tcPending.sym.split(' ');
-    fetch('https://200-141-2-219.sslip.io/vailgo/optionOrder',{
+    fetch('https://178-93-119-204.sslip.io/vailgo/optionOrder',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:parts[0], strike:parts[1], type:parts[2], action:pos.type, qty, sl:tcPending.sl, tgt:tcPending.tgt})
@@ -3532,7 +3532,7 @@ async function fetchAngelCandles(sym,jwt){
     const from=new Date(now-7*24*3600*1000);
     const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     const body={exchange:'NSE',symboltoken:token,interval:tfMap[curTF]||'FIVE_MINUTE',fromdate:fmt(from),todate:fmt(now)};
-    const res=await fetch('https://200-141-2-219.sslip.io/rest/secure/angelbroking/historical/v1/getCandleData',{
+    const res=await fetch('https://178-93-119-204.sslip.io/rest/secure/angelbroking/historical/v1/getCandleData',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+jwt,'X-UserType':'USER','X-SourceID':'WEB','X-ClientLocalIP':'192.168.1.1','X-ClientPublicIP':'106.193.147.98','X-MACAddress':'fe80::1','X-PrivateKey':'Y4IDCPLI'},
       body:JSON.stringify(body),
@@ -4351,7 +4351,7 @@ function closeOptChart(){
 async function fetchAngelPnl(jwt, clientId){
   try{
     // Fetch positions
-    const res = await fetch('https://200-141-2-219.sslip.io/rest/secure/angelbroking/order/v1/getPosition',{
+    const res = await fetch('https://178-93-119-204.sslip.io/rest/secure/angelbroking/order/v1/getPosition',{
       method:'GET',
       headers:{
         'Authorization':'Bearer '+jwt,
@@ -4426,7 +4426,7 @@ async function loadOCExpiry(){
   const jwtData = getJWT();
   if(!jwtData) return; // use default static dates
   try{
-    const res = await fetch('https://200-141-2-219.sslip.io/vailgo/angelOptionChain',{
+    const res = await fetch('https://178-93-119-204.sslip.io/vailgo/angelOptionChain',{
       method:'POST',
       headers:{
         'Authorization':'Bearer '+jwtData.jwt,
@@ -4453,7 +4453,7 @@ async function fetchAngelBalance(){
   const jwtData = getJWT();
   if(!jwtData) return;
   try{
-    const res = await fetch('https://200-141-2-219.sslip.io/balance',{
+    const res = await fetch('https://178-93-119-204.sslip.io/balance',{
       method:'GET',
       headers:{
         'Authorization':'Bearer '+jwtData.jwt,
@@ -4505,7 +4505,7 @@ async function autoUpdateIP(jwt, apiKey, clientId){
     }
 
     // Update IP on Angel One
-    const res = await fetch('https://200-141-2-219.sslip.io/rest/secure/angelbroking/user/v1/updateIPAddress',{
+    const res = await fetch('https://178-93-119-204.sslip.io/rest/secure/angelbroking/user/v1/updateIPAddress',{
       method:'POST',
       headers:{
         'Authorization':'Bearer '+jwt,
