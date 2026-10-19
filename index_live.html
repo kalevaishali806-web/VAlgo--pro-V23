@@ -2854,7 +2854,8 @@ function placeRealOrder(){
     strike:symParts[1]||'',
     type:symParts[2]||'CE',
     action:side,
-    qty:qty
+    qty:qty,
+    price:document.getElementById('aOrdPrice').value
   };
 
   // Proxy server मधून order पाठवा (option token lookup सह)
