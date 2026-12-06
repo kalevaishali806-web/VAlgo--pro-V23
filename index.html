@@ -2821,7 +2821,7 @@ function placeRealOrder(){
     strike:symParts[1]||'',
     type:symParts[2]||'CE',
     action:side,
-    qty:qty,slp:parseFloat(document.getElementById("aOrdSL").value)||0,tgp:parseFloat(document.getElementById("aOrdTgt").value)||0
+    qty:qty,price:price,slp:parseFloat(document.getElementById("aOrdSL").value)||0,tgp:parseFloat(document.getElementById("aOrdTgt").value)||0
   };
 
   // Proxy server मधून order पाठवा (option token lookup सह)
