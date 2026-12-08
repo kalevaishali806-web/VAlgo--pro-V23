@@ -4556,5 +4556,22 @@ window.addEventListener('load', init);
     <div id="optChartLevels" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px 0;"></div>
   </div>
 </div>
+<script>
+window.addEventListener('load',function(){
+ try{
+  var d=getJWT(); if(!d) return;
+  var a=document.getElementById('angelOK'), t=document.getElementById('aOrderTest');
+  if(!a||!t) return;
+  a.style.display='block'; t.style.display='block';
+  var j=document.getElementById('aJWT'); if(j) j.value=d.jwt;
+  var st=document.getElementById('aSt'); if(st) st.innerHTML='<span style="color:var(--green);">Connected</span>';
+  setTimeout(function(){fetchAngelPnl(d.jwt,d.clientId);},500);
+  setTimeout(function(){fetchAngelBalance();},800);
+  setTimeout(function(){loadOCExpiry();},1000);
+  if(window._angelPnlInterval) clearInterval(window._angelPnlInterval);
+  window._angelPnlInterval=setInterval(function(){var s2=localStorage.getItem('angel_jwt'); if(s2){var x=JSON.parse(s2); fetchAngelPnl(x.jwt,x.clientId);} else clearInterval(window._angelPnlInterval);},30000);
+ }catch(e){}
+});
+</script>
 </body>
 </html>
